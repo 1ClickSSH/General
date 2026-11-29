@@ -1,4 +1,4 @@
-# VM-SSH-1CLICK
+# 1ClickSSH
 
 Set up OpenSSH on a Windows x64 or Windows PE (WinPE) x64 virtual machine running in VMware, then connect to it over SSH.
 
