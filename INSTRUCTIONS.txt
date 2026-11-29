@@ -1,19 +1,52 @@
-VM-SSH-1CLICK - BAN CMD (Windows x64 / VMware WinPE x64)
+VM-SSH-1CLICK for Windows x64 and WinPE x64 on VMware
 
-1. Chep ca thu muc bo cai vao VM. Trong WinPE, co the chep vao o X:.
-2. Trong Command Prompt cua VM, mo thu muc bo cai va chay INSTALL-SSH.cmd.
-   Vi du: X:\VM-SSH-1CLICK-v5-CMD\INSTALL-SSH.cmd
-3. Khi hien SSH READY, gui user, IPv4, port 2222 va host-key fingerprint.
-   WinPE tao tai khoan tam vmpeaudit va dat file trong RAM X:.
-   Can sc.exe, net.exe, icacls.exe, va WinPE phai ho tro tao local user.
-4. STOP-SSH.cmd dung/tat dich vu. START-SSH.cmd bat lai trong cung phien.
-   Trong WinPE, khoi dong lai se mat cai dat va host key.
+Quick start
 
-SSH chap nhan ket noi IPv4 tu moi IP nguon co the truy cap VM qua TCP 2222.
-Chi dang nhap bang khoa rieng khop voi audit_ed25519.pub va dung tai khoan.
-Khong copy private key vao VM. Kha nang ket noi tuy thuoc che do mang VMware.
-Voi NAT, ket noi tu ben ngoai mang NAT co the can chuyen tiep cong 2222.
-Khong dung PowerShell. Khong sua Windows offline. Windows thuong can
-Command Prompt Run as administrator va tai khoan local.
-Neu loi, xem %TEMP%\VM-SSH-install.log va %TEMP%\VM-SSH-sshd.log.
-Bo OpenSSH goc duoc kiem tra SHA256 truoc khi giai nen vao ISO.
+1. On the computer you will connect from, create an SSH key if you do not
+   already have an Ed25519 key pair. Run this command in a terminal.
+
+       ssh-keygen -t ed25519 -f vm-ssh-key
+
+   Replace the contents of audit_ed25519.pub in your installer folder
+   with the contents of vm-ssh-key.pub. Keep the private key (vm-ssh-key)
+   on your computer. If you use an existing key pair, substitute its
+   filenames in the steps below.
+
+2. Copy the entire installer folder into the running VMware virtual
+   machine (VM). In WinPE, you can copy it to the X: drive.
+
+3. In the VM, open Command Prompt as administrator, go to the installer
+   folder, and run INSTALL-SSH.cmd. On Windows, use a local administrator
+   account. The installer runs inside the active Windows or WinPE session.
+
+4. When you see SSH READY, note the username, the VM's IPv4 address, and
+   the SSH host key fingerprint. From the computer with your private key,
+   run this example with your username and the VM's IPv4 address.
+
+       ssh -i vm-ssh-key -p 2222 username@vm-ip-address
+
+   On the first connection, compare the fingerprint shown by SSH with the
+   one from the installer before accepting it.
+
+Start and stop SSH
+
+- STOP-SSH.cmd stops and disables the SSH service.
+- START-SSH.cmd enables and starts the service again.
+- In WinPE, the installer creates the temporary account vmpeaudit and
+  stores its files on the X: drive in RAM. Rebooting clears the setup and
+  the SSH host key. The WinPE image must support creating local accounts
+  and include sc.exe, net.exe, and icacls.exe.
+
+Network access and troubleshooting
+
+- SSH accepts connections on TCP port 2222 from any IPv4 address that
+  can reach the VM. Sign-in requires the configured username and the
+  private key that matches audit_ed25519.pub.
+- Network access depends on the VMware network mode. With NAT, access
+  from outside the VM's NAT network may require port forwarding for
+  TCP port 2222.
+- If setup fails, check %TEMP%\VM-SSH-install.log. If it exists, also
+  check %TEMP%\VM-SSH-sshd.log.
+
+The original OpenSSH package was checked against its SHA-256 checksum
+before it was added to the ISO.
