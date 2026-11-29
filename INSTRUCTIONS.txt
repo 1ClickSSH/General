@@ -1,4 +1,4 @@
-VM-SSH-1CLICK for Windows x64 and WinPE x64 on VMware
+1ClickSSH for Windows x64 and WinPE x64 on VMware
 
 Quick start
 
