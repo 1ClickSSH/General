@@ -6,16 +6,7 @@ set "PE="
 reg query "HKLM\SYSTEM\CurrentControlSet\Control\MiniNT" >nul 2>&1
 if not errorlevel 1 set "PE=1"
 
-set "HOSTID="
-set /p "HOSTID="<"%MEDIA%host-machine-id.txt"
-if not defined HOSTID goto blocked
-set "MACHINEID="
-for /f "tokens=3" %%I in ('reg query "HKLM\SOFTWARE\Microsoft\Cryptography" /v MachineGuid 2^>nul') do set "MACHINEID=%%I"
-if /i "%HOSTID%"=="%MACHINEID%" goto blocked
-reg query "HKLM\HARDWARE\DESCRIPTION\System\BIOS" /v SystemManufacturer 2>nul | findstr /i /c:"VMware" >nul
-if errorlevel 1 goto blocked
-if defined PE if /i not "%SystemDrive%"=="X:" goto blocked
-if not defined PE if not defined MACHINEID goto blocked
+if defined PE if /i not "%SystemDrive%"=="X:" goto winpe_drive
 fltmc >nul 2>&1
 if errorlevel 1 (
     whoami /user /fo csv /nh | findstr /c:"S-1-5-18" >nul
@@ -177,12 +168,12 @@ if not defined ADMINGROUP set "ADMINGROUP=Administrators"
 net localgroup "%ADMINGROUP%" "%SSHUSER%" /add >>"%LOG%" 2>&1
 exit /b %errorlevel%
 
-:blocked
-echo STOP: Run this only inside the VMware VM.
+:winpe_drive
+echo WinPE must use X: as its system drive.
 goto abort
 
 :admin
-echo Open Command Prompt as administrator inside the VM and run INSTALL-SSH.cmd.
+echo Open Command Prompt as administrator and run INSTALL-SSH.cmd.
 goto abort
 
 :failed
