@@ -2,6 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 set "LOG=%TEMP%\1ClickSSH-install.log"
 set "MEDIA=%~dp0"
+set "PUBLIC_KEY=%MEDIA%audit_ed25519.pub"
 set "PE="
 reg query "HKLM\SYSTEM\CurrentControlSet\Control\MiniNT" >nul 2>&1
 if not errorlevel 1 set "PE=1"
@@ -74,6 +75,10 @@ set "SSHUSER=%SSHUSER:X=x%"
 set "SSHUSER=%SSHUSER:Y=y%"
 set "SSHUSER=%SSHUSER:Z=z%"
 
+if not exist "%PUBLIC_KEY%" goto missing_key
+findstr /x /l /c:"# Replace this line with your own Ed25519 public key before installing." "%PUBLIC_KEY%" >nul 2>&1
+if not errorlevel 1 goto placeholder_key
+
 mkdir "%ROOT%" >>"%LOG%" 2>&1
 if errorlevel 1 goto failed
 set "ROOT_CREATED=1"
@@ -82,8 +87,8 @@ if errorlevel 1 goto failed
 xcopy "%MEDIA%OpenSSH-Win64\*" "%BIN%\" /q /y >>"%LOG%" 2>&1
 if errorlevel 1 goto failed
 
-copy /b "%MEDIA%audit_ed25519.pub" "%KEY%" >>"%LOG%" 2>&1
-if errorlevel 1 goto invalid_key
+copy /b "%PUBLIC_KEY%" "%KEY%" >>"%LOG%" 2>&1
+if errorlevel 1 goto key_copy_failed
 call :validate_key
 if errorlevel 1 goto invalid_key
 attrib -r "%KEY%"
@@ -201,9 +206,26 @@ goto abort
 echo Open Command Prompt as administrator and run INSTALL-SSH.cmd.
 goto abort
 
+:missing_key
+set "KEY_ERROR=audit_ed25519.pub is missing from the installer folder."
+goto key_help
+
+:placeholder_key
+set "KEY_ERROR=audit_ed25519.pub still contains the 1ClickSSH placeholder."
+goto key_help
+
+:key_copy_failed
+set "KEY_ERROR=Could not copy audit_ed25519.pub. Check that the file is readable."
+goto key_help
+
 :invalid_key
-echo Replace audit_ed25519.pub with one valid Ed25519 public key of your own.
-echo The 1ClickSSH placeholder and the old bundled key cannot be used.
+set "KEY_ERROR=audit_ed25519.pub must contain one valid Ed25519 public key of your own."
+
+:key_help
+echo %KEY_ERROR%
+>>"%LOG%" echo %KEY_ERROR%
+echo Copy only your Ed25519 .pub file into the installer folder as audit_ed25519.pub.
+echo Keep the private key on the computer you connect from.
 
 :failed
 echo Setup failed. Log: "%LOG%"
