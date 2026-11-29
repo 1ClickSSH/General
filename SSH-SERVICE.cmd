@@ -26,10 +26,31 @@ exit /b %errorlevel%
 :stop
 sc config sshd start= disabled
 if errorlevel 1 exit /b 1
+sc query sshd | findstr /r /c:"STATE *: *1 " >nul
+if not errorlevel 1 goto stopped
 sc stop sshd
-if defined PE net user vmpeaudit /active:no
-sc query sshd
-exit /b %errorlevel%
+if errorlevel 1 goto stop_failed
+set "WAIT=10"
+
+:stop_wait
+sc query sshd | findstr /r /c:"STATE *: *1 " >nul
+if not errorlevel 1 goto stopped
+set /a WAIT-=1 >nul
+if %WAIT% LEQ 0 goto stop_failed
+ping -n 2 127.0.0.1 >nul
+goto stop_wait
+
+:stopped
+if defined PE (
+    net user vmpeaudit /active:no
+    if errorlevel 1 exit /b 1
+)
+echo 1ClickSSH service is stopped.
+exit /b 0
+
+:stop_failed
+echo Could not confirm that the 1ClickSSH service stopped.
+exit /b 1
 
 :missing
 echo No SSH service installed by 1ClickSSH was found.

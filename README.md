@@ -16,7 +16,7 @@ Set up OpenSSH on a computer running Windows x64 or Windows PE (WinPE) x64, then
    ssh-keygen -t ed25519 -f 1clickssh-key
    ```
 
-   Replace the contents of `audit_ed25519.pub` in your copy of the installer with the contents of `1clickssh-key.pub`. Keep `1clickssh-key`, the private key, on the computer you will connect from. If you already have an Ed25519 key pair, use its public-key file here and its private-key path in step 4.
+   The installer comes with a placeholder. Replace the contents of `audit_ed25519.pub` in your copy of the installer with the contents of `1clickssh-key.pub`. Keep `1clickssh-key`, the private key, on the computer you will connect from. If you already have an Ed25519 key pair, use its public-key file here and its private-key path in step 4.
 
 3. **Install SSH on the computer you want to access.** Copy the entire installer folder to that computer. In WinPE, you can use the `X:` drive. Open Command Prompt as administrator there. On Windows, use a local administrator account. Go to the copied folder and run this command.
 
@@ -37,7 +37,7 @@ Set up OpenSSH on a computer running Windows x64 or Windows PE (WinPE) x64, then
 - **Windows** uses the local account that ran the installer. Use `START-SSH.cmd` on the computer where you installed SSH to start it again after a reboot.
 - **WinPE** creates the temporary administrator account `vmpeaudit`. It stores the SSH setup in RAM on `X:`. Rebooting clears the setup and host key. The WinPE image must support local accounts and include `sc.exe`, `net.exe`, `icacls.exe`, and `findstr.exe`.
 
-On the computer where you installed SSH, run `STOP-SSH.cmd` as administrator to stop and disable SSH. Run `START-SSH.cmd` as administrator to enable it and start it again.
+On the computer where you installed SSH, run `STOP-SSH.cmd` as administrator to stop and disable SSH. It returns an error if it cannot confirm that SSH stopped. Run `START-SSH.cmd` as administrator to enable it and start it again.
 
 ## Troubleshooting
 

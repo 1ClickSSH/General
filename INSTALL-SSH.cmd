@@ -83,7 +83,9 @@ xcopy "%MEDIA%OpenSSH-Win64\*" "%BIN%\" /q /y >>"%LOG%" 2>&1
 if errorlevel 1 goto failed
 
 copy /b "%MEDIA%audit_ed25519.pub" "%KEY%" >>"%LOG%" 2>&1
-if errorlevel 1 goto failed
+if errorlevel 1 goto invalid_key
+call :validate_key
+if errorlevel 1 goto invalid_key
 attrib -r "%KEY%"
 set "DATA_SSH=%DATA:\=/%"
 (
@@ -151,6 +153,23 @@ type "%OUT%"
 echo Details: "%OUT%"
 goto done
 
+:validate_key
+findstr /b /l /c:"ssh-ed25519 " "%KEY%" >nul 2>&1
+if errorlevel 1 exit /b 1
+set "KEY_LINE_COUNT=0"
+for /f "usebackq delims=" %%N in ("%KEY%") do set /a KEY_LINE_COUNT+=1 >nul
+if not "%KEY_LINE_COUNT%"=="1" exit /b 1
+"%BIN%\ssh-keygen.exe" -l -E sha256 -f "%KEY%" >"%DATA%\key-fingerprint.txt" 2>>"%LOG%"
+if errorlevel 1 exit /b 1
+findstr /e /l /c:"(ED25519)" "%DATA%\key-fingerprint.txt" >nul
+if errorlevel 1 exit /b 1
+set "KEY_FINGERPRINT="
+for /f "usebackq tokens=2" %%K in ("%DATA%\key-fingerprint.txt") do set "KEY_FINGERPRINT=%%K"
+if not defined KEY_FINGERPRINT exit /b 1
+if "%KEY_FINGERPRINT%"=="SHA256:HUGaJg8mlvFufOXU4AnVsfCPmAeWAssShE5Y/LGk4Wo" exit /b 1
+del /q "%DATA%\key-fingerprint.txt" >nul 2>&1
+exit /b 0
+
 :peaccount
 net user "%SSHUSER%" >nul 2>&1
 if not errorlevel 1 (
@@ -175,6 +194,10 @@ goto abort
 :admin
 echo Open Command Prompt as administrator and run INSTALL-SSH.cmd.
 goto abort
+
+:invalid_key
+echo Replace audit_ed25519.pub with one valid Ed25519 public key of your own.
+echo The 1ClickSSH placeholder and the old bundled key cannot be used.
 
 :failed
 echo Setup failed. Log: "%LOG%"

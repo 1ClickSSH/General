@@ -7,8 +7,8 @@ Quick start
 
        ssh-keygen -t ed25519 -f 1clickssh-key
 
-   Replace the contents of audit_ed25519.pub in your installer folder
-   with the contents of 1clickssh-key.pub. Keep the private key
+   The installer comes with a placeholder. Replace the contents of
+   audit_ed25519.pub with the contents of 1clickssh-key.pub. Keep the private key
    (1clickssh-key) on your computer. If you use an existing key pair,
    substitute its filenames in the steps below.
 
@@ -31,7 +31,8 @@ Quick start
 
 Start and stop SSH
 
-- STOP-SSH.cmd stops and disables the SSH service.
+- STOP-SSH.cmd stops and disables the SSH service. It reports an error
+  if it cannot confirm that SSH stopped.
 - START-SSH.cmd enables and starts the service again.
 - In WinPE, the installer creates the temporary account vmpeaudit and
   stores its files on the X: drive in RAM. Rebooting clears the setup and
