@@ -1,0 +1,19 @@
+VM-SSH-1CLICK - BAN CMD (Windows x64 / VMware WinPE x64)
+
+1. Chep ca thu muc bo cai vao VM. Trong WinPE, co the chep vao o X:.
+2. Trong Command Prompt cua VM, mo thu muc bo cai va chay CAI-SSH.cmd.
+   Vi du: X:\VM-SSH-1CLICK-v5-CMD\CAI-SSH.cmd
+3. Khi hien SSH READY, gui user, IPv4, port 2222 va host-key fingerprint.
+   WinPE tao tai khoan tam vmpeaudit va dat file trong RAM X:.
+   Can sc.exe, net.exe, icacls.exe, va WinPE phai ho tro tao local user.
+4. TAT-SSH.cmd dung/tat dich vu. BAT-SSH.cmd bat lai trong cung phien.
+   Trong WinPE, khoi dong lai se mat cai dat va host key.
+
+SSH chap nhan ket noi IPv4 tu moi IP nguon co the truy cap VM qua TCP 2222.
+Chi dang nhap bang khoa rieng khop voi audit_ed25519.pub va dung tai khoan.
+Khong copy private key vao VM. Kha nang ket noi tuy thuoc che do mang VMware.
+Voi NAT, ket noi tu ben ngoai mang NAT co the can chuyen tiep cong 2222.
+Khong dung PowerShell. Khong sua Windows offline. Windows thuong can
+Command Prompt Run as administrator va tai khoan local.
+Neu loi, xem %TEMP%\VM-SSH-install.log va %TEMP%\VM-SSH-sshd.log.
+Bo OpenSSH goc duoc kiem tra SHA256 truoc khi giai nen vao ISO.

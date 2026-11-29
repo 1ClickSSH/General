@@ -1,0 +1,206 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+set "LOG=%TEMP%\VM-SSH-install.log"
+set "MEDIA=%~dp0"
+set "PE="
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\MiniNT" >nul 2>&1
+if not errorlevel 1 set "PE=1"
+
+set "HOSTID="
+set /p "HOSTID="<"%MEDIA%host-machine-id.txt"
+if not defined HOSTID goto blocked
+set "MACHINEID="
+for /f "tokens=3" %%I in ('reg query "HKLM\SOFTWARE\Microsoft\Cryptography" /v MachineGuid 2^>nul') do set "MACHINEID=%%I"
+if /i "%HOSTID%"=="%MACHINEID%" goto blocked
+reg query "HKLM\HARDWARE\DESCRIPTION\System\BIOS" /v SystemManufacturer 2>nul | findstr /i /c:"VMware" >nul
+if errorlevel 1 goto blocked
+if defined PE if /i not "%SystemDrive%"=="X:" goto blocked
+if not defined PE if not defined MACHINEID goto blocked
+fltmc >nul 2>&1
+if errorlevel 1 (
+    whoami /user /fo csv /nh | findstr /c:"S-1-5-18" >nul
+    if errorlevel 1 goto admin
+)
+
+set "ROOT=%ProgramData%\VM-SSH-CMD"
+if defined PE set "ROOT=X:\VM-SSH-CMD"
+set "BIN=%ROOT%\bin"
+set "DATA=%ROOT%\data"
+set "CFG=%DATA%\sshd_config"
+set "KEY=%DATA%\authorized_keys"
+set "SOURCES=any"
+set "RULE=VM-SSH-CMD-2222"
+set "SERVICE_CREATED="
+set "ACCOUNT_CREATED="
+set "RULE_CREATED="
+set "ROOT_CREATED="
+>"%LOG%" echo [%date% %time%] Starting CMD setup.
+for %%T in (sc.exe net.exe icacls.exe findstr.exe) do (
+    if not exist "%SystemRoot%\System32\%%T" (
+        echo Missing %%T.>>"%LOG%"
+        goto failed
+    )
+)
+sc query sshd >>"%LOG%" 2>&1
+if not "%errorlevel%"=="1060" (
+    echo SSHD already exists or cannot be checked. Existing setup was left intact.
+    goto failed
+)
+if exist "%ROOT%" (
+    echo Setup folder already exists. See BAT-SSH.cmd or inspect the folder.
+    goto failed
+)
+
+set "SSHUSER=%USERNAME%"
+if defined PE set "SSHUSER=vmpeaudit"
+if not defined PE if /i not "%USERDOMAIN%"=="%COMPUTERNAME%" goto admin
+echo(%SSHUSER%| findstr /r /x "[A-Za-z0-9_.-][A-Za-z0-9_.-]*" >nul
+if errorlevel 1 goto failed
+set "SSHUSER=%SSHUSER:A=a%"
+set "SSHUSER=%SSHUSER:B=b%"
+set "SSHUSER=%SSHUSER:C=c%"
+set "SSHUSER=%SSHUSER:D=d%"
+set "SSHUSER=%SSHUSER:E=e%"
+set "SSHUSER=%SSHUSER:F=f%"
+set "SSHUSER=%SSHUSER:G=g%"
+set "SSHUSER=%SSHUSER:H=h%"
+set "SSHUSER=%SSHUSER:I=i%"
+set "SSHUSER=%SSHUSER:J=j%"
+set "SSHUSER=%SSHUSER:K=k%"
+set "SSHUSER=%SSHUSER:L=l%"
+set "SSHUSER=%SSHUSER:M=m%"
+set "SSHUSER=%SSHUSER:N=n%"
+set "SSHUSER=%SSHUSER:O=o%"
+set "SSHUSER=%SSHUSER:P=p%"
+set "SSHUSER=%SSHUSER:Q=q%"
+set "SSHUSER=%SSHUSER:R=r%"
+set "SSHUSER=%SSHUSER:S=s%"
+set "SSHUSER=%SSHUSER:T=t%"
+set "SSHUSER=%SSHUSER:U=u%"
+set "SSHUSER=%SSHUSER:V=v%"
+set "SSHUSER=%SSHUSER:W=w%"
+set "SSHUSER=%SSHUSER:X=x%"
+set "SSHUSER=%SSHUSER:Y=y%"
+set "SSHUSER=%SSHUSER:Z=z%"
+
+mkdir "%ROOT%" >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+set "ROOT_CREATED=1"
+mkdir "%BIN%" "%DATA%" >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+xcopy "%MEDIA%OpenSSH-Win64\*" "%BIN%\" /q /y >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+
+copy /b "%MEDIA%audit_ed25519.pub" "%KEY%" >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+attrib -r "%KEY%"
+set "DATA_SSH=%DATA:\=/%"
+(
+    echo Port 2222
+    echo AddressFamily inet
+    echo HostKey "%DATA_SSH%/ssh_host_ed25519_key"
+    echo PubkeyAuthentication yes
+    echo AuthenticationMethods publickey
+    echo PasswordAuthentication no
+    echo KbdInteractiveAuthentication no
+    echo PermitEmptyPasswords no
+    echo AuthorizedKeysFile "%DATA_SSH%/authorized_keys"
+    echo AllowUsers %SSHUSER%
+    echo DisableForwarding yes
+    echo MaxAuthTries 3
+    echo LoginGraceTime 30
+    echo LogLevel VERBOSE
+    echo Subsystem sftp sftp-server.exe
+) >"%CFG%"
+"%BIN%\ssh-keygen.exe" -q -t ed25519 -N "" -f "%DATA%\ssh_host_ed25519_key" >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+icacls "%DATA%" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+for %%F in (authorized_keys ssh_host_ed25519_key sshd_config) do (
+    icacls "%DATA%\%%F" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F" >>"%LOG%" 2>&1
+    if errorlevel 1 goto failed
+)
+
+if defined PE call :peaccount
+if errorlevel 1 goto failed
+"%BIN%\sshd.exe" -t -f "%CFG%" >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+sc create sshd binPath= "\"%BIN%\sshd.exe\" -f \"%CFG%\" -E \"%ROOT%\sshd.log\"" start= demand DisplayName= "VM SSH CMD" >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+set "SERVICE_CREATED=1"
+netsh advfirewall firewall add rule name="%RULE%" dir=in action=allow protocol=TCP localport=2222 remoteip=%SOURCES% >>"%LOG%" 2>&1
+if errorlevel 1 (
+    echo Firewall rule unavailable. Existing firewall settings may block TCP port 2222.
+) else (
+    set "RULE_CREATED=1"
+)
+sc start sshd >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
+set "WAIT=10"
+:wait
+sc query sshd | findstr /r /c:"STATE *: *4 " >nul
+if not errorlevel 1 goto ready
+set /a WAIT-=1 >nul
+if %WAIT% LEQ 0 goto failed
+ping -n 2 127.0.0.1 >nul
+goto wait
+
+:ready
+>"%ROOT%\installed-by-vm-ssh-cmd" echo VM-SSH-CMD
+set "OUT=%TEMP%\SSH-READY.txt"
+(
+    echo SSH READY
+    echo USER: %SSHUSER%
+    echo PORT: 2222
+    ipconfig
+    echo HOST KEY:
+    "%BIN%\ssh-keygen.exe" -lf "%DATA%\ssh_host_ed25519_key.pub"
+) >"%OUT%"
+type "%OUT%"
+echo Details: "%OUT%"
+goto done
+
+:peaccount
+net user "%SSHUSER%" >nul 2>&1
+if not errorlevel 1 (
+    echo WinPE already has this user. It was left intact.>>"%LOG%"
+    exit /b 1
+)
+set "PASSWORD=Vm!%RANDOM%%RANDOM%%RANDOM%%RANDOM%%RANDOM%%RANDOM%aZ"
+net user "%SSHUSER%" "%PASSWORD%" /add >>"%LOG%" 2>&1
+if errorlevel 1 exit /b 1
+set "PASSWORD="
+set "ACCOUNT_CREATED=1"
+set "ADMINGROUP="
+for /f "tokens=1 delims=," %%G in ('whoami /groups /fo csv /nh ^| findstr /c:"S-1-5-32-544"') do set "ADMINGROUP=%%~nxG"
+if not defined ADMINGROUP set "ADMINGROUP=Administrators"
+net localgroup "%ADMINGROUP%" "%SSHUSER%" /add >>"%LOG%" 2>&1
+exit /b %errorlevel%
+
+:blocked
+echo STOP: Run this only inside the VMware VM.
+goto abort
+
+:admin
+echo Open Command Prompt as administrator inside the VM and run CAI-SSH.cmd.
+goto abort
+
+:failed
+echo Setup failed. Log: "%LOG%"
+if defined SERVICE_CREATED (
+    sc stop sshd >>"%LOG%" 2>&1
+    sc delete sshd >>"%LOG%" 2>&1
+)
+if defined RULE_CREATED netsh advfirewall firewall delete rule name="%RULE%" >>"%LOG%" 2>&1
+if defined ACCOUNT_CREATED net user "%SSHUSER%" /delete >>"%LOG%" 2>&1
+if defined ROOT_CREATED (
+    if exist "%ROOT%\sshd.log" copy /y "%ROOT%\sshd.log" "%TEMP%\VM-SSH-sshd.log" >nul
+    rmdir /s /q "%ROOT%"
+)
+:abort
+pause
+exit /b 1
+
+:done
+pause
+exit /b 0
