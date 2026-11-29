@@ -4,7 +4,7 @@ Set up OpenSSH on a Windows x64 or Windows PE (WinPE) x64 virtual machine runnin
 
 ## Quick start
 
-1. **Download the installer.** [Download VM-SSH-1CLICK-v5.zip](https://github.com/1ClickSSH/General/releases/download/v5/VM-SSH-1CLICK-v5.zip) and extract it, or clone the repository.
+1. **Download the installer.** [Download 1ClickSSH.zip](https://github.com/1ClickSSH/General/releases/download/v5/1ClickSSH.zip) and extract it, or clone the repository.
 
    ```sh
    git clone https://github.com/1ClickSSH/General.git
