@@ -42,6 +42,7 @@ On the computer where you installed SSH, run `STOP-SSH.cmd` as administrator to 
 ## Troubleshooting
 
 - **No `SSH READY` message.** Open Command Prompt as administrator and run the installer again. If setup failed, open `%TEMP%\1ClickSSH-install.log` and, if present, `%TEMP%\1ClickSSH-sshd.log` on the computer where you ran the installer. If an `sshd` service is already installed, the installer leaves that service alone.
+- **Host key permission error.** If `%TEMP%\1ClickSSH-sshd.log` shows `bad permissions` for `ssh_host_ed25519_key`, SSH stopped because the server's private key was not protected. Use the latest release ZIP, add your public key, and run `INSTALL-SSH.cmd` as administrator. The installer grants access to the host key only to `SYSTEM` and `Administrators`.
 - **Connection times out.** Check the computer's IPv4 address and confirm that its firewall allows inbound TCP port `2222`. SSH accepts connections from IPv4 addresses that can reach that computer. If the computer is behind NAT, connecting from outside its network may require forwarding TCP port `2222`.
 - **`Permission denied (publickey)`.** Use the username next to `USER` in the installer output. Check that the private key passed to `ssh -i` matches the public key in `audit_ed25519.pub` when you ran the installer.
 

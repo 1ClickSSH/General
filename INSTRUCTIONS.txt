@@ -49,6 +49,11 @@ Network access and troubleshooting
 - If setup fails, check %TEMP%\1ClickSSH-install.log. If it exists, also
   check %TEMP%\1ClickSSH-sshd.log. If an sshd service is already installed,
   the installer leaves that service alone.
+- If %TEMP%\1ClickSSH-sshd.log shows "bad permissions" for
+  ssh_host_ed25519_key, SSH stopped because the server's private key
+  was not protected. Use the latest release ZIP, add your public key,
+  and run INSTALL-SSH.cmd as administrator. The installer grants access
+  to the host key only to SYSTEM and Administrators.
 
 The original OpenSSH package was checked against its SHA-256 checksum
 before it was added to the ISO.
