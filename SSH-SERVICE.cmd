@@ -32,5 +32,5 @@ sc query sshd
 exit /b %errorlevel%
 
 :missing
-echo No SSH service installed by this CMD package was found.
+echo No SSH service installed by 1ClickSSH was found.
 exit /b 1

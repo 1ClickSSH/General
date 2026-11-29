@@ -5,10 +5,10 @@ Quick start
 1. On the computer you will connect from, create an SSH key if you do not
    already have an Ed25519 key pair. Run this command in a terminal.
 
-       ssh-keygen -t ed25519 -f vm-ssh-key
+       ssh-keygen -t ed25519 -f 1clickssh-key
 
    Replace the contents of audit_ed25519.pub in your installer folder
-   with the contents of vm-ssh-key.pub. Keep the private key (vm-ssh-key)
+   with the contents of 1clickssh-key.pub. Keep the private key (1clickssh-key)
    on your computer. If you use an existing key pair, substitute its
    filenames in the steps below.
 
@@ -23,7 +23,7 @@ Quick start
    the SSH host key fingerprint. From the computer with your private key,
    run this example with your username and the VM's IPv4 address.
 
-       ssh -i vm-ssh-key -p 2222 username@vm-ip-address
+       ssh -i 1clickssh-key -p 2222 username@vm-ip-address
 
    On the first connection, compare the fingerprint shown by SSH with the
    one from the installer before accepting it.
@@ -45,8 +45,8 @@ Network access and troubleshooting
 - Network access depends on the VMware network mode. With NAT, access
   from outside the VM's NAT network may require port forwarding for
   TCP port 2222.
-- If setup fails, check %TEMP%\VM-SSH-install.log. If it exists, also
-  check %TEMP%\VM-SSH-sshd.log.
+- If setup fails, check %TEMP%\1ClickSSH-install.log. If it exists, also
+  check %TEMP%\1ClickSSH-sshd.log.
 
 The original OpenSSH package was checked against its SHA-256 checksum
 before it was added to the ISO.

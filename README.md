@@ -13,10 +13,10 @@ Set up OpenSSH on a Windows x64 or Windows PE (WinPE) x64 virtual machine runnin
 2. **Set up your SSH key.** On the computer you will connect from, open a terminal with OpenSSH installed. If you need an Ed25519 key pair, run this command.
 
    ```sh
-   ssh-keygen -t ed25519 -f vm-ssh-key
+   ssh-keygen -t ed25519 -f 1clickssh-key
    ```
 
-   Replace the contents of `audit_ed25519.pub` in your copy of the installer with the contents of `vm-ssh-key.pub`. Keep `vm-ssh-key`, the private key, on the computer you will connect from. If you already have an Ed25519 key pair, use its public-key file here and its private-key path in step 5.
+   Replace the contents of `audit_ed25519.pub` in your copy of the installer with the contents of `1clickssh-key.pub`. Keep `1clickssh-key`, the private key, on the computer you will connect from. If you already have an Ed25519 key pair, use its public-key file here and its private-key path in step 5.
 
 3. **Set the Windows host ID.** If the computer running VMware uses Windows, run this command in Command Prompt on that computer.
 
@@ -32,10 +32,10 @@ Set up OpenSSH on a Windows x64 or Windows PE (WinPE) x64 virtual machine runnin
    INSTALL-SSH.cmd
    ```
 
-5. **Connect from your computer.** When the installer shows `SSH READY`, use the name next to `USER` and the IPv4 address shown for the VM's network adapter. Run the command below from the folder where you saved `vm-ssh-key`. Replace `username` and `vm-ip-address` with the values from your VM.
+5. **Connect from your computer.** When the installer shows `SSH READY`, use the name next to `USER` and the IPv4 address shown for the VM's network adapter. Run the command below from the folder where you saved `1clickssh-key`. Replace `username` and `vm-ip-address` with the values from your VM.
 
    ```sh
-   ssh -i vm-ssh-key -p 2222 username@vm-ip-address
+   ssh -i 1clickssh-key -p 2222 username@vm-ip-address
    ```
 
    The first time you connect, compare the fingerprint shown by your SSH client with the fingerprint under `HOST KEY` in the installer output. Accept the connection if they match.
@@ -49,7 +49,7 @@ Run `STOP-SSH.cmd` as administrator inside the VM to stop and disable SSH. Run `
 
 ## Troubleshooting
 
-- **No `SSH READY` message.** Confirm that you are in a VMware VM and running Command Prompt as administrator. If setup failed, open `%TEMP%\VM-SSH-install.log` and, if present, `%TEMP%\VM-SSH-sshd.log` inside the VM.
+- **No `SSH READY` message.** Confirm that you are in a VMware VM and running Command Prompt as administrator. If setup failed, open `%TEMP%\1ClickSSH-install.log` and, if present, `%TEMP%\1ClickSSH-sshd.log` inside the VM.
 - **Connection times out.** Check the VM's IPv4 address and confirm that its firewall allows inbound TCP port `2222`. SSH accepts connections from IPv4 addresses that can reach the VM. If you connect from outside VMware's NAT network, you may need to forward TCP port `2222` to the VM.
 - **`Permission denied (publickey)`.** Use the username next to `USER` in the installer output. Check that the private key passed to `ssh -i` matches the public key in `audit_ed25519.pub` when you ran the installer.
 

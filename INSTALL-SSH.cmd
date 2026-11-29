@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-set "LOG=%TEMP%\VM-SSH-install.log"
+set "LOG=%TEMP%\1ClickSSH-install.log"
 set "MEDIA=%~dp0"
 set "PE="
 reg query "HKLM\SYSTEM\CurrentControlSet\Control\MiniNT" >nul 2>&1
@@ -29,12 +29,12 @@ set "DATA=%ROOT%\data"
 set "CFG=%DATA%\sshd_config"
 set "KEY=%DATA%\authorized_keys"
 set "SOURCES=any"
-set "RULE=VM-SSH-CMD-2222"
+set "RULE=1ClickSSH-2222"
 set "SERVICE_CREATED="
 set "ACCOUNT_CREATED="
 set "RULE_CREATED="
 set "ROOT_CREATED="
->"%LOG%" echo [%date% %time%] Starting CMD setup.
+>"%LOG%" echo [%date% %time%] Starting 1ClickSSH setup.
 for %%T in (sc.exe net.exe icacls.exe findstr.exe) do (
     if not exist "%SystemRoot%\System32\%%T" (
         echo Missing %%T.>>"%LOG%"
@@ -125,7 +125,7 @@ if defined PE call :peaccount
 if errorlevel 1 goto failed
 "%BIN%\sshd.exe" -t -f "%CFG%" >>"%LOG%" 2>&1
 if errorlevel 1 goto failed
-sc create sshd binPath= "\"%BIN%\sshd.exe\" -f \"%CFG%\" -E \"%ROOT%\sshd.log\"" start= demand DisplayName= "VM SSH CMD" >>"%LOG%" 2>&1
+sc create sshd binPath= "\"%BIN%\sshd.exe\" -f \"%CFG%\" -E \"%ROOT%\sshd.log\"" start= demand DisplayName= "1ClickSSH" >>"%LOG%" 2>&1
 if errorlevel 1 goto failed
 set "SERVICE_CREATED=1"
 netsh advfirewall firewall add rule name="%RULE%" dir=in action=allow protocol=TCP localport=2222 remoteip=%SOURCES% >>"%LOG%" 2>&1
@@ -194,7 +194,7 @@ if defined SERVICE_CREATED (
 if defined RULE_CREATED netsh advfirewall firewall delete rule name="%RULE%" >>"%LOG%" 2>&1
 if defined ACCOUNT_CREATED net user "%SSHUSER%" /delete >>"%LOG%" 2>&1
 if defined ROOT_CREATED (
-    if exist "%ROOT%\sshd.log" copy /y "%ROOT%\sshd.log" "%TEMP%\VM-SSH-sshd.log" >nul
+    if exist "%ROOT%\sshd.log" copy /y "%ROOT%\sshd.log" "%TEMP%\1ClickSSH-sshd.log" >nul
     rmdir /s /q "%ROOT%"
 )
 :abort
