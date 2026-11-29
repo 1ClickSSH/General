@@ -109,10 +109,16 @@ set "DATA_SSH=%DATA:\=/%"
 if errorlevel 1 goto failed
 icacls "%DATA%" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" >>"%LOG%" 2>&1
 if errorlevel 1 goto failed
+rem Clear any explicit entries added when ssh-keygen created the host key.
+icacls "%DATA%\ssh_host_ed25519_key" /reset >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
 for %%F in (authorized_keys ssh_host_ed25519_key sshd_config) do (
     icacls "%DATA%\%%F" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F" >>"%LOG%" 2>&1
     if errorlevel 1 goto failed
 )
+
+icacls "%DATA%\ssh_host_ed25519_key" /setowner "*S-1-5-32-544" >>"%LOG%" 2>&1
+if errorlevel 1 goto failed
 
 if defined PE call :peaccount
 if errorlevel 1 goto failed
