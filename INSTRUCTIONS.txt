@@ -1,12 +1,12 @@
 VM-SSH-1CLICK - BAN CMD (Windows x64 / VMware WinPE x64)
 
 1. Chep ca thu muc bo cai vao VM. Trong WinPE, co the chep vao o X:.
-2. Trong Command Prompt cua VM, mo thu muc bo cai va chay CAI-SSH.cmd.
-   Vi du: X:\VM-SSH-1CLICK-v5-CMD\CAI-SSH.cmd
+2. Trong Command Prompt cua VM, mo thu muc bo cai va chay INSTALL-SSH.cmd.
+   Vi du: X:\VM-SSH-1CLICK-v5-CMD\INSTALL-SSH.cmd
 3. Khi hien SSH READY, gui user, IPv4, port 2222 va host-key fingerprint.
    WinPE tao tai khoan tam vmpeaudit va dat file trong RAM X:.
    Can sc.exe, net.exe, icacls.exe, va WinPE phai ho tro tao local user.
-4. TAT-SSH.cmd dung/tat dich vu. BAT-SSH.cmd bat lai trong cung phien.
+4. STOP-SSH.cmd dung/tat dich vu. START-SSH.cmd bat lai trong cung phien.
    Trong WinPE, khoi dong lai se mat cai dat va host key.
 
 SSH chap nhan ket noi IPv4 tu moi IP nguon co the truy cap VM qua TCP 2222.

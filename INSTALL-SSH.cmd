@@ -47,7 +47,7 @@ if not "%errorlevel%"=="1060" (
     goto failed
 )
 if exist "%ROOT%" (
-    echo Setup folder already exists. See BAT-SSH.cmd or inspect the folder.
+    echo Setup folder already exists. See START-SSH.cmd or inspect the folder.
     goto failed
 )
 
@@ -182,7 +182,7 @@ echo STOP: Run this only inside the VMware VM.
 goto abort
 
 :admin
-echo Open Command Prompt as administrator inside the VM and run CAI-SSH.cmd.
+echo Open Command Prompt as administrator inside the VM and run INSTALL-SSH.cmd.
 goto abort
 
 :failed
